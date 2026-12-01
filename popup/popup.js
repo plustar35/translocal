@@ -526,7 +526,7 @@ function mockApi() {
     { id: "codebuddy", label: "WorkBuddy", lanes: 1, account: "腾讯 CodeBuddy 账号", models: [{ id: "deepseek-v4.1-flash", label: "DeepSeek V4.1 Flash" }], defaultModel: "deepseek-v4.1-flash", available: params.has("all"), loggedIn: params.has("all") ? null : false },
     { id: "antigravity", label: "Antigravity", lanes: 2, account: "Google 账号", models: [{ id: "gemini-4-hydrogen-low", label: "Gemini 4 Hydrogen · 最快" }, { id: "gemini-3.8-flash-low", label: "Gemini 3.8 Flash" }], defaultModel: "gemini-4-hydrogen-low", available: params.has("all"), loggedIn: null },
   ];
-  let settings = { targetLanguage: "zh-CN", engine: "codex", models: {}, setupDone: scenario !== "first", waitInstallSince: 0, displayMode: "trans" }, onProgress = () => {}, ticker;
+  let settings = { targetLanguage: params.get("target") || "zh-CN", engine: "codex", models: {}, setupDone: scenario !== "first", waitInstallSince: 0, displayMode: "trans" }, onProgress = () => {}, ticker;
   let state = { phase: "idle", total: 0, completed: 0, protocol: 7 };
   if (scenario === "translated") state = { phase: "translated", total: 86, completed: 86, translatedCount: 86, protocol: 7, display: "trans", words: 0 };
   if (scenario === "partial") state = { phase: "error", total: 86, completed: 83, translatedCount: 83, error: "3 段翻译失败。", protocol: 7 };
