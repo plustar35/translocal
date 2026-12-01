@@ -9,6 +9,8 @@
   globalThis.__translocalSelection = true;
   const core = globalThis.CodexTranslatorCore;
   if (!core?.selectionKind || window.top !== window) return;
+  // Interface language (i18n.js): the card's own words only, never the translation in it.
+  const T = (text, ...values) => globalThis.TranslocalI18n?.T(text, ...values) ?? text.replace(/\{(\d)\}/g, (_, n) => values[n] ?? "");
   const instance = globalThis.__translocalInstance ||= crypto.randomUUID?.() || [...crypto.getRandomValues(new Uint32Array(4))].map(value => value.toString(16)).join("");
   const MAX_SELECTION = 4000;
   const SAVED = ["selectionTranslate", "engine", "model", "targetLanguage", "engineLabel", "modelLabels"];
@@ -88,7 +90,7 @@
     host.setAttribute("translate", "no"); host.className = "notranslate";
     host.style.cssText = "all:initial!important;position:fixed!important;top:0!important;left:0!important;width:0!important;height:0!important;z-index:2147483647!important;";
     shadow = host.attachShadow({ mode: "closed" });
-    shadow.innerHTML = `<style>${STYLE}</style><div class="wrap"><button class="dot" type="button" title="Translocal 翻译选中的文字" aria-label="翻译选中的文字" hidden>${LOGO}</button><div class="card" role="dialog" aria-label="Translocal 划词翻译" hidden></div></div>`;
+    shadow.innerHTML = `<style>${STYLE}</style><div class="wrap"><button class="dot" type="button" title="${T("Translocal 翻译选中的文字")}" aria-label="${T("翻译选中的文字")}" hidden>${LOGO}</button><div class="card" role="dialog" aria-label="${T("Translocal 划词翻译")}" hidden></div></div>`;
     dot = shadow.querySelector(".dot"); card = shadow.querySelector(".card");
     // Keep the page's selection when the button is pressed.
     dot.addEventListener("mousedown", event => { event.preventDefault(); event.stopPropagation(); });
@@ -236,9 +238,9 @@
   }
   function explain(error) {
     const text = String(error?.message || error || "");
-    if (/Extension context invalidated|Receiving end does not exist|message port closed/i.test(text)) return "插件刚更新过，请刷新这个网页再试。";
-    if (/没有安装本地连接/.test(text)) return "还没有安装本地连接。点浏览器右上角的 Translocal 图标，按提示安装。";
-    return text.slice(0, 300) || "翻译失败，请再试一次。";
+    if (/Extension context invalidated|Receiving end does not exist|message port closed/i.test(text)) return T("插件刚更新过，请刷新这个网页再试。");
+    if (/没有安装本地连接/.test(text)) return T("还没有安装本地连接。点浏览器右上角的 Translocal 图标，按提示安装。");
+    return T(text.slice(0, 300) || "翻译失败，请再试一次。");
   }
   chrome.runtime.onMessage.addListener(message => {
     if (message?.type === "translationChunk" && message.lookup && current?.id === lookupId) accept(current, message.item, message);
@@ -276,8 +278,8 @@
       const entryText = state.results.get(state.items[0].id), entry = entryText == null ? null : core.parseEntry(entryText);
       if (entry?.phonetic) word.append(el("span", "ph", entry.phonetic));
       head.append(word);
-      if ("speechSynthesis" in window) head.append(tool("speak", "朗读"));
-      head.append(tool("close", "关闭"));
+      if ("speechSynthesis" in window) head.append(tool("speak", T("朗读")));
+      head.append(tool("close", T("关闭")));
       children.push(head);
       if (entry) {
         const list = el("ul", "senses" + (state.entryShown ? "" : " fade"));
@@ -286,7 +288,7 @@
         // In this sentence: the meaning, then the sentence and its translation with the word highlighted.
         if (entry.context || state.sentence) {
           const here = el("div", "here" + (state.entryShown ? "" : " fade"));
-          here.append(el("b", "", "在这句话里"));
+          here.append(el("b", "", T("在这句话里")));
           if (entry.context) here.append(el("div", "meaning", entry.context));
           if (state.sentence) {
             here.append(highlighted("src", state.sentence));
@@ -299,7 +301,7 @@
         state.entryShown = true;
       }
     } else {
-      head.append(el("div", "label", "译文"), tool("close", "关闭"));
+      head.append(el("div", "label", T("译文")), tool("close", T("关闭")));
       children.push(head);
       const leading = [];
       for (const part of state.items) { const value = state.results.get(part.id); if (value == null) break; leading.push(value); }
@@ -319,9 +321,9 @@
       const engine = settings.engine || "codex";
       if (icons[engine]) { const logo = el("img", "logo"); logo.src = icons[engine]; logo.alt = ""; who.append(logo); }
       else loadIcon(engine);
-      who.append(document.createTextNode(modelName(state.model) + (state.truncated ? ` · 只翻译了前 ${MAX_SELECTION} 字` : "")));
+      who.append(document.createTextNode(modelName(state.model) + (state.truncated ? T(" · 只翻译了前 {0} 字", MAX_SELECTION) : "")));
       foot.append(who);
-      foot.append(tool("copy", "复制"));
+      foot.append(tool("copy", T("复制")));
       children.push(foot);
     }
     card.replaceChildren(...children);
@@ -357,7 +359,7 @@
     const foot = button.closest(".foot");
     let note = foot.querySelector(".copied");
     if (!note) { note = el("span", "copied"); note.setAttribute("role", "status"); button.before(note); }
-    note.textContent = ok ? "已复制" : "复制失败，请手动选择文字";
+    note.textContent = ok ? T("已复制") : T("复制失败，请手动选择文字");
     note.classList.toggle("bad", !ok);
     if (ok) { button.innerHTML = ICON.check; button.classList.add("done"); }
     clearTimeout(copyTimer);

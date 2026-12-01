@@ -334,7 +334,7 @@
       if(node.dataset.loading){delete node.dataset.loading;node.removeAttribute('aria-hidden');}
       if(shown.get(node)!==record.output){shown.set(node,record.output);fill(node,record);}
       node.dataset.translationQuality='agent';
-      node.title=`${options.label||'Agent'} 译文`;
+      node.title=globalThis.TranslocalI18n?.T('{0} 译文',options.label||'Agent')??`${options.label||'Agent'} 译文`;
     }
     if(appearing&&!MOTION.matches){node.dataset.entering='1';entering.add(node);scheduleSettle();}
     applyLook(node);

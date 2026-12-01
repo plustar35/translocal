@@ -8,6 +8,7 @@
 // scan see exactly the text they saw before.
 (() => {
   if (globalThis.TranslocalWords) return;
+  const copyLabel = () => globalThis.TranslocalI18n?.T("复制") ?? "复制";
   const supported = typeof Highlight === "function" && Boolean(globalThis.CSS?.highlights);
   const SKIP = "script,style,noscript,template,textarea,input,select,svg,canvas,translocal-selection,translocal-word";
   const LATIN = /[\p{L}\p{N}]/u;
@@ -163,7 +164,7 @@
       host.setAttribute("translate", "no"); host.className = "notranslate";
       host.style.cssText = "all:initial!important;position:fixed!important;top:0!important;left:0!important;width:0!important;height:0!important;z-index:2147483646!important;";
       const shadow = host.attachShadow({ mode: "closed" });
-      shadow.innerHTML = `<style>${STYLE}</style><div class="card" role="tooltip" hidden><div class="body"><div class="word"></div><div class="meaning"></div></div><button type="button" title="复制" aria-label="复制">${COPY}</button></div>`;
+      shadow.innerHTML = `<style>${STYLE}</style><div class="card" role="tooltip" hidden><div class="body"><div class="word"></div><div class="meaning"></div></div><button type="button" title="${copyLabel()}" aria-label="${copyLabel()}">${COPY}</button></div>`;
       card = shadow.querySelector(".card");
       card.addEventListener("mouseenter", () => clearTimeout(hideTimer));
       card.addEventListener("mouseleave", () => { hideTimer = setTimeout(unhover, 200); });

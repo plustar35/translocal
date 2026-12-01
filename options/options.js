@@ -1,4 +1,5 @@
 // Translocal settings page (opened from the popup's gear).
+globalThis.TranslocalI18n?.watch();
 const $ = selector => document.querySelector(selector);
 const INSTALLER_URL = "https://github.com/plustar35/translocal-releases/releases/latest/download/Translocal-Installer.pkg"; // same as popup.js; set before publishing
 // Official install commands (checked 2026-11-29 on each tool's install page).
@@ -32,6 +33,10 @@ async function load() {
   const lang = $("#lang");
   lang.replaceChildren(...LANGUAGES.map(([id, name]) => new Option(name, id)));
   lang.value = settings.targetLanguage || "zh-CN";
+  const ui = $("#ui-lang"), i18n = globalThis.TranslocalI18n;
+  await i18n?.ready;
+  ui.replaceChildren(...(i18n?.LANGS || [["zh-CN", "中文"]]).map(([id, name]) => new Option(name, id)));
+  ui.value = i18n?.lang || "zh-CN";
   $("#plugin-version").textContent = "版本 " + chrome.runtime.getManifest().version;
   refreshCache();
   await refreshEngines(true);
@@ -167,6 +172,9 @@ async function saveSettings() {
   await chrome.storage.local.set({ engine: settings.engine, model, models: settings.models, targetLanguage: settings.targetLanguage, setupDone: true });
 }
 
+// Interface language: saved, then the page starts over in it (the popup and
+// page buttons pick it up the next time they appear).
+$("#ui-lang").addEventListener("change", async event => { await chrome.storage.local.set({ uiLanguage: event.target.value }); try { localStorage.setItem("translocal.uiLanguage", event.target.value); } catch {} location.reload(); });
 $("#lang").addEventListener("change", async event => { settings.targetLanguage = event.target.value; await saveSettings(); });
 $("#selection-toggle").addEventListener("click", async event => {
   const on = event.currentTarget.getAttribute("aria-checked") !== "true";

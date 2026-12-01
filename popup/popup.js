@@ -1,5 +1,6 @@
 // Translocal popup. One body: the logo. Its look follows the state; the line
 // under it says what is happening, the bottom chips pick model and language.
+globalThis.TranslocalI18n?.watch();
 const $ = selector => document.querySelector(selector);
 const params = new URLSearchParams(location.search);
 const MOCK = params.has("mock") || !globalThis.chrome?.runtime?.id;
@@ -507,7 +508,7 @@ function chromeApi() {
       if (!tabId || !/^https?:\/\//i.test(tab.url || "")) throw new Error("blocked");
       chrome.runtime.onMessage.addListener((message, sender) => { if (message?.type === "translationProgress" && sender.tab?.id === tabId) onProgress(message); });
       await chrome.scripting.insertCSS({ target: { tabId }, files: ["content/content.css"] });
-      await chrome.scripting.executeScript({ target: { tabId }, files: ["content/core.js", "content/words.js", "content/content.js"] });
+      await chrome.scripting.executeScript({ target: { tabId }, files: ["i18n.js", "content/core.js", "content/words.js", "content/content.js"] });
       return chrome.tabs.sendMessage(tabId, { type: "getStatusV2" });
     },
     page: (type, options = {}) => chrome.tabs.sendMessage(tabId, { type, ...options })

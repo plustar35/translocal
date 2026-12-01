@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "Translocal",
-  "version": "0.5.9",
-  "description": "用你电脑上已登录的 Codex、Claude Code 或 WorkBuddy，把外文网页读成原文译文逐段对照。",
+  "name": "__MSG_extName__",
+  "default_locale": "zh_CN",
+  "version": "0.6.0",
+  "description": "__MSG_extDescription__",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAx56uVdargExgXG4tIOe5DCrEVs8gi2H1coHMVjwremqyv/GtqsUbt+YNfCOCEjokVIlvwtkfzmnUYCyB6sRCNhna4aipN9RQlhJckzELO2UcKDywN1VNHh33S8L5DtfTZ7o0nha+4JFVpMfkIdvPt/O+HFI6C+mZeJY1yoVLHxObPs07RtG2GdWf7xAeUVyAumHOMxJLn9vRaqymcSHb2Lg6DgjjqA3bMHjKZTUO4AwTgJ6m7RmyjRcY897dkV0p9tF+xI+OFGff2VFDbHfhh48NPhWUZgTYt0MHg5CFuewh3tipdb2UpRhq7CZpe/x/18nY1iopgAPQU9nYwkwR6QIDAQAB",
   "permissions": [
     "activeTab",
@@ -15,7 +16,7 @@
   "content_scripts": [
     {
       "matches": ["http://*/*", "https://*/*"],
-      "js": ["content/core.js", "content/selection.js"],
+      "js": ["i18n.js", "content/core.js", "content/selection.js"],
       "run_at": "document_idle"
     }
   ],
