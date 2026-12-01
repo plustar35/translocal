@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Translocal 设置</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="set">
+    <nav aria-label="设置分类">
+      <div class="brand"><img src="../icons/icon48.png" alt="" width="26" height="26"><span>trans<span>local</span></span></div>
+      <a href="#engines">翻译引擎</a><a href="#language">语言</a><a href="#selection">划词翻译</a><a href="#cache">缓存</a><a href="#connector">本地连接</a><a href="#about">关于</a>
+    </nav>
+    <main>
+      <!-- What people change most comes first: engine and language; the connector and the plugin version last. -->
+      <section class="group" id="engines"><h2 class="with-action">翻译引擎<button type="button" class="btn sm" data-recheck>重新检查</button></h2><div class="box" id="engine-list"><div class="line"><span class="muted">正在读取…</span></div></div></section>
+      <section class="group" id="language"><h2>语言</h2><div class="box">
+        <div class="line"><div class="lbl"><b>翻译成</b></div><select id="lang" aria-label="翻译成"></select></div>
+      </div></section>
+      <section class="group" id="selection"><h2>划词翻译</h2><div class="box">
+        <div class="line"><div class="lbl"><b>选中文字后显示翻译按钮</b><span>点按钮才会翻译。选一个单词显示词典释义，选一句话显示译文。</span></div><button type="button" class="toggle" id="selection-toggle" role="switch" aria-checked="true" aria-label="划词翻译"></button></div>
+      </div></section>
+      <section class="group" id="cache"><h2>缓存</h2><div class="box">
+        <div class="line"><div class="lbl"><b>已存的译文</b></div><span class="mono" id="cache-size"></span><button type="button" class="btn" id="clear">清除</button></div>
+      </div></section>
+      <section class="group" id="connector"><h2>本地连接</h2><div class="box">
+        <div class="line"><div class="lbl"><b>状态</b><span id="connector-detail">正在检查…</span></div><span class="pill na" id="connector-pill"></span><button type="button" class="btn" id="recheck">重新检查</button></div>
+        <div class="line" id="connector-action"></div>
+      </div></section>
+      <section class="group" id="about"><h2>关于</h2><div class="box">
+        <div class="line"><div class="lbl"><b>插件</b><span id="plugin-version"></span></div><button type="button" class="btn" id="reload">重新加载插件</button></div>
+      </div></section>
+    </main>
+  </div>
+  <script src="options.js"></script>
+</body>
+</html>

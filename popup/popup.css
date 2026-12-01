@@ -1,0 +1,218 @@
+/* Translocal popup: one body (the logo). Blue for actions and progress, light
+   blue for the translation stroke, green for done, red only for problems. */
+/* Nunito ships inside the extension (Latin only, weights 600–900) so the
+   wordmark matches the brand files without loading anything from the web. */
+@font-face { font-family: "Nunito"; font-style: normal; font-weight: 600 900; font-display: block; src: url("../fonts/Nunito.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+:root {
+  --bg: #F5F7FC; --card: #FFFFFF; --ink: #232B4A; --muted: #6B7491; --line: #E3E7F2;
+  --blue: #2845D6; --blue-2: #3D5AE8; --blue-soft: #EBEFFD; --light: #A9B5F0;
+  --ok: #1F9D6B; --ok-soft: #E3F6EE; --err: #D9434B; --err-soft: #FDECEC;
+  --shadow: 0 1px 2px rgba(35,43,74,.06), 0 12px 32px -12px rgba(35,43,74,.22);
+  --round: "Nunito", "PingFang SC", -apple-system, sans-serif;
+  --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+  --unlit-1: #2845D6; --unlit-2: #A9B5F0;
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236B7491' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #111628; --card: #1A2036; --ink: #E8ECF8; --muted: #9AA3BE; --line: #2A3250; --blue-soft: #222C55; --ok-soft: #173A2E; --err-soft: #3E1E22; --unlit-1: #7C90F2; --unlit-2: #6273C2; --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%239AA3BE' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); color-scheme: dark; }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; background: var(--card); color: var(--ink); font: 14px/1.5 var(--sans); }
+button { font: inherit; color: inherit; }
+button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+/* minmax(0, 1fr): a long model name must not widen the popup (Chrome would
+   then cut off its right side, gear and language chip included). */
+.pop { width: 320px; padding: 12px 14px 14px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; position: relative; }
+.head { display: flex; align-items: center; }
+.name { font: 900 16px/1 var(--round); letter-spacing: -.01em; }
+.name span { color: var(--blue); }
+.icon-btn { margin-left: auto; width: 30px; height: 30px; border-radius: 8px; border: 0; background: transparent; display: grid; place-items: center; color: var(--muted); cursor: pointer; }
+.icon-btn:hover { background: var(--blue-soft); color: var(--blue); }
+.icon-btn svg { width: 18px; height: 18px; }
+/* A newer local connector is out: a blue dot on the gear; the settings page says the rest. */
+.icon-btn { position: relative; }
+.icon-btn.has-update::after { content: ""; position: absolute; top: 4px; right: 4px; width: 8px; height: 8px; border-radius: 50%; background: var(--blue); box-shadow: 0 0 0 2px var(--card); }
+
+/* The body: logo + ring */
+.main { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 4px; }
+.orb { position: relative; width: 160px; height: 160px; border: 0; background: none; padding: 0; cursor: pointer; border-radius: 44px; transition: transform .25s cubic-bezier(.3,.7,.3,1); }
+.orb svg { width: 100%; height: 100%; overflow: visible; }
+.orb .track { fill: none; stroke: var(--blue-soft); stroke-width: 5; }
+.orb .ring { fill: none; stroke: var(--blue); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 0 100; opacity: 0; transition: stroke-dasharray .35s ease, stroke .4s; }
+.orb .tilebg { fill: var(--blue); transition: fill .3s; }
+.orb .a1 { color: #fff; } .orb .a2 { color: #A9B5F0; }
+.orb .a1, .orb .a2 { transition: color .3s; }
+.orb .sh { fill: none; stroke: currentColor; stroke-width: 18; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 100 101; }
+.orb .hd { fill: currentColor; stroke: currentColor; stroke-width: 8; stroke-linejoin: round; transform-box: fill-box; transform-origin: 0% 50%; }
+.orb .bdg { position: absolute; right: 12px; bottom: 12px; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font: 900 16px/1 var(--round); color: #fff; border: 3px solid var(--card); transform: scale(0); transition: transform .35s cubic-bezier(.3,1.6,.5,1); }
+.orb .bdg.ok { background: var(--ok); } .orb .bdg.bad { background: var(--err); }
+.t1 { font: 700 16px/1.35 var(--sans); text-align: center; margin-top: 4px; }
+.t2 { color: var(--muted); font-size: 12.5px; text-align: center; }
+.t2 b { color: var(--blue); font: 800 13px/1 var(--round); }
+.t2:empty { display: none; }
+.extra { display: grid; gap: 8px; width: 100%; margin-top: 4px; }
+.extra:empty { display: none; }
+.meta { width: 100%; margin-top: 8px; display: flex; justify-content: space-between; gap: 8px; }
+
+/* Grow animation: each arrow grows from its start, turns, then its head pops */
+@keyframes growSh { 0% { stroke-dashoffset: 100.5; } 40%, 62% { stroke-dashoffset: 0; } 94%, 100% { stroke-dashoffset: -100.5; } }
+@keyframes growHd { 0%, 30% { transform: scale(0); } 40% { transform: scale(1.15); } 46%, 84% { transform: scale(1); } 94%, 100% { transform: scale(0); } }
+[data-state="scan"] .sh, [data-state="waitinstall"] .sh, [data-state="setup"] .sh { animation: growSh 1.8s cubic-bezier(.45,0,.35,1) -.72s infinite; }
+[data-state="scan"] .hd, [data-state="waitinstall"] .hd, [data-state="setup"] .hd { animation: growHd 1.8s ease-in-out -.72s infinite; }
+[data-state] .a2 .sh, [data-state] .a2 .hd { animation-delay: -.42s; }
+@keyframes orbit { to { stroke-dashoffset: -100; } }
+[data-state="scan"] .ring, [data-state="waitinstall"] .ring, [data-state="setup"] .ring { opacity: 1; stroke-dasharray: 22 78; animation: orbit 1.6s linear infinite; }
+[data-state="run"] .ring, [data-state="done"] .ring { opacity: 1; }
+
+/* Preparing: blocks with the engine's mark drop into the unlit (pale) tile and
+   the royal-blue water rises with each one; full tile = ready. No outer ring. */
+.orb .hi, .orb .backwave, #drops { display: none; }
+.orb .tilefill { fill: var(--blue); }
+:is([data-state="prep"], [data-state="ready"]) .orb .hi { display: inline; }
+[data-state="prep"] :is(.backwave, #drops) { display: inline; }
+#wave2 { fill: var(--blue-2); opacity: .45; }
+[data-state="prep"] .tilebg { fill: var(--blue-soft); }
+[data-state="prep"] .lo .a1 { color: var(--unlit-1); }
+[data-state="prep"] .lo .a2 { color: var(--unlit-2); }
+[data-state="prep"] .orb:hover { transform: translateY(-2px); }
+[data-state="prep"] .orb:active { transform: scale(.97); }
+
+/* Translating: the tile is solid, both strokes trade colours beat by beat
+   (original <-> translation); the ring follows the paragraph count. */
+@keyframes swap1 { 0%, 38% { color: #fff; } 50%, 88% { color: #A9B5F0; } 100% { color: #fff; } }
+@keyframes swap2 { 0%, 38% { color: #A9B5F0; } 50%, 88% { color: #fff; } 100% { color: #A9B5F0; } }
+@keyframes nudge { 0%, 38%, 56%, 88% { transform: scale(1); } 46%, 96% { transform: scale(1.16); } 100% { transform: scale(1); } }
+[data-state="run"] .lo .a1 { animation: swap1 1.6s ease-in-out infinite; }
+[data-state="run"] .lo .a2 { animation: swap2 1.6s ease-in-out infinite; }
+[data-state="run"] .lo .hd { animation: nudge 1.6s ease-in-out infinite; }
+@keyframes breathe { 50% { stroke: var(--light); } }
+[data-state="ready"] .track { animation: breathe 2.6s ease-in-out infinite; }
+[data-state="ready"] .orb:hover { transform: translateY(-3px) scale(1.03); }
+[data-state="ready"] .orb:active { transform: scale(.97); }
+[data-state="done"] .ring { stroke: var(--ok); }
+[data-state="done"] .bdg.ok { transform: scale(1); }
+[data-state="done"][data-hidden="1"] .tilebg { fill: var(--blue-soft); }
+[data-state="done"][data-hidden="1"] .a1, [data-state="done"][data-hidden="1"] .a2 { color: var(--light); }
+[data-state="done"][data-hidden="1"] .ring { stroke: var(--line); }
+[data-state="done"][data-hidden="1"] .bdg.ok { transform: scale(0); }
+/* Grey body: nothing to do here yet */
+/* Every problem state: the body turns grey; only the badge is red. */
+:is([data-state="nohost"], [data-state="hostold"], [data-state="nocli"], [data-state="nologin"], [data-state="blocked"], [data-state="empty"], [data-state="err"], [data-state="partial"]) .tilebg { fill: var(--blue-soft); }
+:is([data-state="nohost"], [data-state="hostold"], [data-state="nocli"], [data-state="nologin"], [data-state="blocked"], [data-state="empty"], [data-state="err"], [data-state="partial"]) :is(.a1, .a2) { color: var(--light); }
+:is([data-state="nohost"], [data-state="hostold"], [data-state="nocli"], [data-state="nologin"], [data-state="err"], [data-state="partial"]) .bdg.bad { transform: scale(1); }
+.pop:not([data-state="ready"]):not([data-state="prep"]):not([data-state="run"]) .orb { cursor: default; }
+
+/* Controls */
+/* The model chip takes whatever the language chip leaves; the engine shows as
+   its app icon (status dot on its corner) so the model name has room. */
+.chip { display: inline-flex; align-items: center; gap: 6px; border: 0; background: var(--bg); border-radius: 999px; padding: 6px 10px; font-size: 12px; cursor: pointer; min-width: 0; }
+#chip-model { flex: 0 1 auto; padding-left: 8px; }
+#chip-lang { flex: none; }
+.chip > span:not(.eng-ico):not(.caret) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.eng-ico { position: relative; width: 16px; height: 16px; flex: none; }
+.eng-ico img { width: 16px; height: 16px; border-radius: 4px; display: block; }
+.eng-ico .dot { position: absolute; right: -3px; bottom: -3px; width: 8px; height: 8px; box-shadow: 0 0 0 2px var(--bg); }
+.chip:hover .eng-ico .dot, .chip[aria-expanded="true"] .eng-ico .dot { box-shadow: 0 0 0 2px var(--blue-soft); }
+.mg-h img { width: 14px; height: 14px; border-radius: 3px; align-self: center; }
+.chip:hover, .chip[aria-expanded="true"] { background: var(--blue-soft); color: var(--blue); }
+.chip:disabled { cursor: default; opacity: .6; }
+.caret { color: var(--muted); font-size: 10px; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); flex: none; }
+.dot.warm { background: var(--blue); animation: pulse 1.2s ease-in-out infinite; }
+.dot.off { background: var(--err); }
+@keyframes pulse { 50% { opacity: .35; } }
+.btn { border: 0; border-radius: 10px; padding: 11px 12px; font-weight: 600; cursor: pointer; background: var(--bg); }
+.btn:hover { background: var(--blue-soft); color: var(--blue); }
+.btn.pri { background: var(--blue); color: #fff; }
+.btn.pri:hover { background: var(--blue-2); color: #fff; }
+.btn.wide, .extra > .btn { width: 100%; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.linkish { border: 0; background: none; color: var(--muted); font-size: 12px; cursor: pointer; padding: 4px; justify-self: center; }
+.linkish:hover { color: var(--blue); }
+.cmd { display: inline-flex; align-items: center; gap: 6px; font: 600 12px/1 ui-monospace, Menlo, monospace; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; cursor: pointer; color: var(--ink); justify-self: center; }
+.cmd:hover { border-color: var(--blue); }
+.cmd small { font: 700 11px/1 var(--sans); color: var(--blue); }
+/* Display modes (done / translating): four small cards, the chosen one blue. */
+.modes-label { font-size: 12px; color: var(--muted); margin-top: 6px; }
+.modes { display: grid; grid-template-columns: repeat(var(--count, 4), minmax(0, 1fr)); gap: 5px; margin-top: -2px; }
+.mode { border: 1.5px solid var(--line); background: var(--card); border-radius: 12px; padding: 8px 2px 7px; cursor: pointer; display: grid; justify-items: center; gap: 5px; font-size: 11.5px; letter-spacing: -.02em; white-space: nowrap; transition: border-color .15s, background .15s; }
+.mode:hover { border-color: var(--light); }
+.mode[aria-checked="true"] { border-color: var(--blue); background: var(--blue-soft); color: var(--blue); font-weight: 600; }
+.mode svg { width: 50px; height: 30px; display: block; }
+.mode .ln { fill: var(--line); }
+.mode[aria-checked="true"] .ln { fill: #C9D1F0; }
+.mode .tl { fill: var(--light); opacity: .75; }
+.mode .hl { fill: var(--blue); }
+@media (prefers-color-scheme: dark) { .mode[aria-checked="true"] .ln { fill: #3A4677; } }
+.mini-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.mini-steps li { display: grid; grid-template-columns: 22px 1fr; gap: 8px; align-items: start; font-size: 12.5px; color: var(--muted); padding: 7px 10px; border-radius: 10px; }
+.mini-steps li > span { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font: 900 11px/1 var(--round); background: var(--bg); }
+.mini-steps li.done > span { background: var(--ok-soft); color: var(--ok); }
+.mini-steps li.cur { background: var(--blue-soft); color: var(--ink); }
+.mini-steps li.cur > span { background: var(--blue); color: #fff; }
+.mini-steps b { color: var(--ink); font-weight: 600; }
+.spin { display: inline-block; width: 12px; height: 12px; margin: 0 6px -1px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: spin .7s linear infinite; }
+.btn .spin { margin: 0 8px -1px 0; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.btn:disabled { cursor: default; opacity: .85; }
+.mini-steps .linkish { display: block; padding: 4px 0 0; color: var(--blue); font-weight: 600; }
+/* Install steps: small logo centred, title under it, steps listed up front */
+.compact .orb { width: 84px; height: 84px; border-radius: 24px; }
+.compact .orb .bdg { right: -2px; bottom: -2px; width: 24px; height: 24px; font-size: 13px; border-width: 2px; }
+.compact .t1 { margin-top: 6px; font-size: 15px; }
+.compact .extra, .compact .meta { margin-top: 10px; }
+.note { color: var(--muted); font-size: 12px; text-align: center; overflow-wrap: anywhere; }
+.note.err { color: var(--err); }
+/* No AI tool yet: the tools Translocal works with, each installable. */
+.tools { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; text-align: left; }
+.tools li { display: flex; align-items: center; gap: 10px; border: 1.5px solid var(--line); border-radius: 12px; padding: 8px 10px; }
+.tools img { width: 26px; height: 26px; border-radius: 7px; flex: none; }
+.tools b { font-size: 13.5px; flex: 1; min-width: 0; }
+.btn.sm { padding: 7px 14px; font-size: 12.5px; flex: none; background: var(--blue-soft); color: var(--blue); }
+.btn.sm:hover { background: var(--blue); color: #fff; }
+
+/* First run */
+.pick { display: grid; gap: 10px; }
+.pick-title { font: 700 15px/1.35 var(--sans); }
+/* First run: the logo is the same body, small and centred; starting grows it back. */
+.orb { transition: width .55s cubic-bezier(.2,.8,.2,1), height .55s cubic-bezier(.2,.8,.2,1), border-radius .55s, transform .25s cubic-bezier(.3,.7,.3,1); }
+.picking .orb { width: 84px; height: 84px; border-radius: 24px; }
+.picking .main > :not(.orb) { display: none; }
+.pick { transition: opacity .22s ease, transform .22s ease; }
+.pick.leaving { opacity: 0; transform: translateY(10px); }
+@keyframes arrive { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.arrive > :not(.orb) { animation: arrive .4s .35s ease both; }
+.eng { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.eng li { border-radius: 12px; border: 1.5px solid var(--line); padding: 10px 12px; display: grid; gap: 6px; cursor: pointer; }
+.eng li[aria-checked="true"] { border-color: var(--blue); background: var(--blue-soft); }
+.eng li.na { cursor: default; opacity: .75; }
+.eng .r1 { display: flex; align-items: center; gap: 8px; }
+.eng .r1 b { font-size: 14px; }
+/* Own arrow instead of Chrome's, which sits flush against the right edge. */
+.eng select { margin-left: 26px; justify-self: start; font: inherit; font-size: 12px; color: var(--ink); background: var(--card) var(--chevron) no-repeat right 10px center; border: 1px solid var(--line); border-radius: 8px; padding: 5px 28px 5px 10px; appearance: none; cursor: pointer; }
+.eng li[aria-checked="false"] select { display: none; }
+.radio { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--line); flex: none; display: grid; place-items: center; }
+.eng li[aria-checked="true"] .radio { border-color: var(--blue); }
+.eng li[aria-checked="true"] .radio::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--blue); }
+.tag { font: 800 10px/1 var(--round); color: #fff; background: var(--blue); padding: 3px 7px; border-radius: 999px; }
+.pill { margin-left: auto; font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: var(--ok-soft); color: var(--ok); white-space: nowrap; }
+.pill.no { background: var(--err-soft); color: var(--err); }
+
+/* In-place menus */
+/* Menus stay inside the popup (between the header and the chips) and scroll
+   when the list is longer than that space. */
+.menu { position: absolute; left: 10px; right: 10px; top: 48px; bottom: 52px; z-index: 5; background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); padding: 8px; display: grid; align-content: start; gap: 6px; overflow-y: auto; overscroll-behavior: contain; }
+.mg { display: grid; gap: 2px; }
+.mg + .mg { border-top: 1px solid var(--line); padding-top: 6px; }
+.mg-h { font-size: 13px; font-weight: 700; padding: 4px 8px 2px; display: flex; align-items: baseline; gap: 6px; }
+.mg-h small { color: var(--muted); font-weight: 400; font-size: 11.5px; }
+.menu [role=option] { text-align: left; border: 0; background: none; border-radius: 8px; padding: 8px 10px 8px 26px; cursor: pointer; font-size: 13px; position: relative; display: flex; align-items: center; gap: 8px; }
+.menu [role=option]:hover { background: var(--blue-soft); }
+.menu [role=option][aria-selected="true"] { color: var(--blue); font-weight: 600; }
+.menu [role=option][aria-selected="true"]::before { content: "✓"; position: absolute; left: 9px; }
+.menu .tag { color: var(--blue); background: var(--blue-soft); }
+.lang-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+
+@media (prefers-reduced-motion: reduce) { .sh, .hd, .ring, .track, .dot, .a1, .a2 { animation: none !important; } .spin { animation-duration: 1.6s; } }

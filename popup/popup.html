@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Translocal</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="pop" id="pop" data-state="scan">
+    <header class="head">
+      <span class="name">trans<span>local</span></span>
+      <button type="button" class="icon-btn" id="gear" aria-label="设置">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></g></svg>
+      </button>
+    </header>
+
+    <section class="main" id="main">
+      <button type="button" class="orb" id="orb" aria-label="点击翻译">
+        <svg viewBox="0 0 160 160" aria-hidden="true">
+          <rect class="track" x="5" y="5" width="150" height="150" rx="42" pathLength="100"/>
+          <rect class="ring" id="ring" x="5" y="5" width="150" height="150" rx="42" pathLength="100"/>
+          <defs>
+            <!-- The water surface while preparing; JS redraws it every frame. -->
+            <clipPath id="fillclip"><path id="wave" d="M0 14 H160 V160 H0 Z"/></clipPath>
+            <clipPath id="tileclip"><rect x="18" y="18" width="124" height="124" rx="34"/></clipPath>
+            <!-- Engine blocks that fall into the tile while that engine gets ready: each tool's own app icon. -->
+            <symbol id="blk-codex" viewBox="0 0 24 24"><image href="engines/codex.png" width="24" height="24"/></symbol>
+            <symbol id="blk-claude" viewBox="0 0 24 24"><image href="engines/claude.png" width="24" height="24"/></symbol>
+            <symbol id="blk-codebuddy" viewBox="0 0 24 24"><image href="engines/codebuddy.png" width="24" height="24"/></symbol>
+            <symbol id="blk-antigravity" viewBox="0 0 24 24"><image href="engines/antigravity.png" width="24" height="24"/></symbol>
+          </defs>
+          <rect class="tilebg" x="18" y="18" width="124" height="124" rx="34"/>
+          <g class="lo" transform="translate(80 80) scale(.7)">
+            <g class="a1"><path class="sh" pathLength="100" d="M0 -48 V -28 A 28 28 0 0 0 28 0 H 34"/><path class="hd" d="M34 -17 L53 0 L34 17 Z"/></g>
+            <g class="a2" transform="rotate(180)"><path class="sh" pathLength="100" d="M0 -48 V -28 A 28 28 0 0 0 28 0 H 34"/><path class="hd" d="M34 -17 L53 0 L34 17 Z"/></g>
+          </g>
+          <!-- Preparing: engine blocks drop in and the royal blue rises; full = ready. -->
+          <g class="backwave" clip-path="url(#tileclip)"><path id="wave2"/></g>
+          <g id="drops"></g>
+          <g class="hi" clip-path="url(#fillclip)">
+            <rect class="tilefill" x="18" y="18" width="124" height="124" rx="34"/>
+            <g transform="translate(80 80) scale(.7)">
+              <g class="a1"><path class="sh" pathLength="100" d="M0 -48 V -28 A 28 28 0 0 0 28 0 H 34"/><path class="hd" d="M34 -17 L53 0 L34 17 Z"/></g>
+              <g class="a2" transform="rotate(180)"><path class="sh" pathLength="100" d="M0 -48 V -28 A 28 28 0 0 0 28 0 H 34"/><path class="hd" d="M34 -17 L53 0 L34 17 Z"/></g>
+            </g>
+          </g>
+        </svg>
+        <span class="bdg ok" aria-hidden="true">✓</span><span class="bdg bad" aria-hidden="true">!</span>
+      </button>
+      <div class="t1" id="t1" aria-live="polite"></div>
+      <div class="t2" id="t2"></div>
+      <div class="extra" id="extra"></div>
+      <div class="meta" id="meta" hidden>
+        <button type="button" class="chip" id="chip-model" aria-haspopup="listbox" aria-expanded="false"><span class="eng-ico"><img id="eng-ico" alt=""><span class="dot" id="eng-dot"></span></span><span id="eng-label"></span><span class="caret">▾</span></button>
+        <button type="button" class="chip" id="chip-lang" aria-haspopup="listbox" aria-expanded="false"><span id="lang-label"></span><span class="caret">▾</span></button>
+      </div>
+    </section>
+
+    <section class="pick" id="pick" hidden>
+      <div class="pick-title" id="pick-title"></div>
+      <ul class="eng" id="pick-list" role="radiogroup" aria-label="选择翻译模型"></ul>
+      <button type="button" class="btn pri wide" id="start"></button>
+      <button type="button" class="linkish" data-act="settings">安装其他本地 Agent</button>
+    </section>
+
+    <div class="menu" id="menu-model" role="listbox" aria-label="翻译模型" hidden></div>
+    <div class="menu" id="menu-lang" role="listbox" aria-label="翻译成" hidden></div>
+  </main>
+  <script src="popup.js"></script>
+</body>
+</html>

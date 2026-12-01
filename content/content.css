@@ -1,0 +1,31 @@
+.codex-web-translator-translation {
+  all: unset !important;
+  display: block !important;
+  box-sizing: border-box !important;
+  margin: .3em 0 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  font: inherit !important;
+  text-align: inherit !important;
+  max-inline-size: 100% !important;
+  overflow-wrap: anywhere !important;
+}
+/* The loading bars and the fade-in are set as inline styles in content.js
+   (applyLook): the node's inline `all: unset !important` overrides anything
+   declared here. */
+.codex-web-translator-translation::before,
+.codex-web-translator-translation::after { content: none !important; }
+
+/* Avoid translating another extension's generated output or displaying two
+   translations. Restoring the page restores the previous extension's view. */
+[data-local-translate-active] .immersive-translate-target-wrapper {
+  display: none !important;
+}
+
+/* Rare words (content/words.js): a light blue wash on the original, a dotted
+   underline on the words of the translation that render them, and a stronger
+   wash on the pair being pointed at. */
+::highlight(translocal-word) { background-color: rgba(169, 181, 240, .42); }
+::highlight(translocal-pair) { text-decoration: underline dotted rgba(124, 144, 242, .95); text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+::highlight(translocal-hot) { background-color: rgba(124, 144, 242, .5); }
