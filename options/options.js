@@ -97,7 +97,7 @@ function renderConnectorAction() {
   if (connected && !update) { box.innerHTML = ""; return; }
   const title = connected ? `<b><span class="dot-new"></span>有新版本<span class="new">${escape(latest)}</span></b>` : "<b>安装本地连接</b>";
   const note = connected ? `现在是 ${escape(release || "0.5.1 或更早")} · 装新版会自动替换旧版本` : "Translocal-Installer.pkg · 插件靠它使用你电脑上的本地 Agent";
-  const changes = connected && notes.length ? `<div class="notes"><b>更新内容</b><ul>${notes.map(item => `<li>${escape(item)}</li>`).join("")}</ul></div>` : "";
+  const changes = connected && notes.length ? `<div class="notes"><b>更新内容</b><ul>${notes.map(item => `<li>${escape(noteIn(item))}</li>`).join("")}</ul></div>` : "";
   if (!download) {
     box.innerHTML = `<div class="lbl">${title}<span>${note}</span></div>
       <button type="button" class="btn pri" data-download${INSTALLER_URL ? "" : " disabled title=\"下载地址还没设置\""}>${connected ? "下载新版" : "下载安装程序"}</button>${changes}`;
@@ -108,6 +108,11 @@ function renderConnectorAction() {
     <div class="flow">${installSteps(download)}
       ${fetching ? `<button type="button" class="btn pri" disabled><span class="spin" aria-hidden="true"></span>正在获取安装包…</button>`
         : `<button type="button" class="${retry ? "btn pri" : "linkish"}" data-download>重新下载</button>`}</div>${changes}`;
+}
+// A release note line is "中文 | English"; older ones are Chinese only.
+function noteIn(line) {
+  const [zh, en] = String(line).split(/\s+\|\s+/);
+  return globalThis.TranslocalI18n?.lang === "en" && en ? en : zh;
 }
 // Same steps and wording as the popup (popup.js installSteps).
 function installSteps(state) {
