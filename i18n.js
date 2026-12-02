@@ -85,6 +85,9 @@
     "已复制": "Copied",
     "请手动复制": "Please copy by hand",
     "显示方式": "Display",
+    "试用 · 剩 {0} 天": "Trial · {0} days left",
+    "试用已结束": "Trial ended",
+    "填激活码": "Enter activation code",
     "只看译文": "Translation",
     "译文＋生词": "Both",
     "只看生词": "Rare words",
@@ -99,6 +102,12 @@
     "缓存": "Cache",
     "本地连接": "Local connector",
     "关于": "About",
+    "激活": "Activate",
+    "已激活": "Activated",
+    "试用中": "Trial",
+    "还剩 {0} 天": "{0} days left",
+    "激活码": "Activation code",
+    "激活码不对": "This activation code isn't valid",
     "正在读取…": "Loading…",
     "选中文字后显示翻译按钮": "Show a translate button after selecting text",
     "点按钮才会翻译。选一个单词显示词典释义，选一句话显示译文。": "Nothing is translated until you click it. A single word shows dictionary meanings; a sentence shows its translation.",
@@ -164,7 +173,8 @@
     "{0} 翻译失败。": "{0} translation failed.",
     "{0} 连接已断开。": "{0} disconnected.",
     "请先登录 {0}。": "Please sign in to {0} first.",
-    "当前页面没有可翻译文字。": "This page has no text to translate."
+    "当前页面没有可翻译文字。": "This page has no text to translate.",
+    "试用已结束，请在设置里填激活码。": "The trial has ended. Enter an activation code in Settings."
   };
   const SOURCE = "zh-CN", LANGS = [["zh-CN", "中文"], ["en", "English"]];
   const HAN = /[㐀-鿿]/;

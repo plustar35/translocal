@@ -137,6 +137,7 @@ function renderChips() {
 /* ---------- start ---------- */
 async function initialize() {
   Object.assign(store.settings, await api.load());
+  showTrial();
   show("scan", { t1: store.settings.setupDone ? "" : "正在查找本地 Agent" });
   const attached = attachPage();
   store.setupJob = await api.setupState().catch(() => null);
@@ -206,13 +207,22 @@ async function startSetup(id, step) {
   showSetup(store.setupJob);
   api.setup(id, step).catch(() => {}); // the poll above follows the job
 }
-function proceed() {
+async function proceed() {
+  // After the 7-day trial, translating needs an activation code (extension/license.js).
+  if ((await api.access().catch(() => null))?.state === "over") return show("locked", { t1: "试用已结束", extra: '<button type="button" class="btn pri" data-act="activate">填激活码</button>' });
   if (!store.pageReady) {
     if (store.pageStale) return show("blocked", { t1: "请刷新网页后再打开", meta: true });
     return show("blocked", { t1: "这个页面不能翻译", meta: true });
   }
   if (["translating", "translated", "error", "stopped"].includes(store.page.phase)) { renderPage(); prepare(true); return; }
   prepare();
+}
+
+// In the trial, "试用 · 剩 N 天" next to the name; a click opens 激活 in the settings.
+async function showTrial() {
+  const access = await api.access().catch(() => null), tag = $("#trial");
+  tag.hidden = access?.state !== "trial";
+  if (!tag.hidden) tag.textContent = `试用 · 剩 ${access.daysLeft} 天`;
 }
 
 /* ---------- local connector ---------- */
@@ -441,6 +451,7 @@ ui.orb.addEventListener("click", () => {
   if (store.state === "ready" || store.state === "prep") translate();
   else if (store.state === "run") stop();
 });
+$("#trial").addEventListener("click", () => api.openSettings("license"));
 $("#gear").addEventListener("click", () => api.openSettings(store.update ? "connector" : undefined));
 ui.pop.addEventListener("click", async event => {
   const copy = event.target.closest("[data-copy]");
@@ -460,6 +471,7 @@ ui.pop.addEventListener("click", async event => {
   if (action === "download") download();
   if (action === "reveal" && store.downloadId != null) api.showDownload(store.downloadId);
   if (action === "settings") api.openSettings("engines");
+  if (action === "activate") api.openSettings("license");
   if (action === "recheck") { show("scan", { t1: "正在查找本地 Agent" }); route(await api.listEngines(true).catch(error => ({ ok: false, code: "host-missing", error: error?.message }))); }
   if (action === "reprepare") prepare();
   if (action === "install") startSetup(event.target.closest("[data-engine]").dataset.engine, action);
@@ -502,6 +514,7 @@ function chromeApi() {
     },
     showDownload: id => chrome.downloads.show(id),
     openSettings: section => chrome.tabs.create({ url: chrome.runtime.getURL("options/options.html" + (section ? "#" + section : "")) }),
+    access: () => TranslocalLicense.access(chrome.storage.local),
     async attach(onProgress) {
       const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
       tabId = tab?.id;
@@ -516,7 +529,7 @@ function chromeApi() {
 }
 
 // Simulated plugin for checking each state in a normal browser tab:
-// popup.html?mock&state=first|ready|update|translated|nohost|hostold|nocli|nologin|blocked|login|quota|partial|empty|startfail
+// popup.html?mock&state=first|locked|ready|update|translated|nohost|hostold|nocli|nologin|blocked|login|quota|partial|empty|startfail
 // (&prepms=20000 / &tickms=1000 slow down preparing / translating to look at them)
 function mockApi() {
   const scenario = params.get("state") || "ready";
@@ -548,6 +561,7 @@ function mockApi() {
     downloadState: async () => downloadStarted ? { id: 1, ...(Date.now() - downloadStarted < 4000 ? { state: "in_progress", percent: Math.floor((Date.now() - downloadStarted) / 40) } : { state: "complete" }) } : null,
     showDownload: () => {},
     openSettings: () => {},
+    access: async () => scenario === "locked" ? { state: "over" } : { state: "trial", daysLeft: 5 },
     attach: async listener => { onProgress = listener; if (scenario === "blocked") throw new Error("blocked"); return { ...state }; },
     page: async (type, options = {}) => {
       if (type === "setDisplayV2") {

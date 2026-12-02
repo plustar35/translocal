@@ -90,3 +90,10 @@ nav a .dot-new { display: inline-block; margin-left: 6px; vertical-align: 1px; }
 .toggle::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: left .2s; box-shadow: 0 1px 2px rgba(35,43,74,.2); }
 .toggle[aria-checked="true"] { background: var(--blue); }
 .toggle[aria-checked="true"]::after { left: 19px; }
+
+/* 激活: the activation code box. */
+#license-form { flex-wrap: nowrap; }
+#license-form:has(.license-msg) { flex-wrap: wrap; }
+.field { flex: 1 1 auto; min-width: 0; font: 13px/1.4 ui-monospace, Menlo, monospace; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+.field:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+.license-msg { flex-basis: 100%; margin: 0; font-size: 13px; color: var(--err); }

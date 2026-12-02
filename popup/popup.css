@@ -28,6 +28,9 @@ button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 .head { display: flex; align-items: center; }
 .name { font: 900 16px/1 var(--round); letter-spacing: -.01em; }
 .name span { color: var(--blue); }
+/* In the trial: days left, next to the name; a click opens 激活 in the settings. */
+.trial { margin-left: 8px; border: 0; border-radius: 999px; padding: 3px 8px; font: 600 11px/1.3 var(--sans); background: var(--blue-soft); color: var(--blue); cursor: pointer; }
+.trial:hover { background: var(--blue); color: #fff; }
 .icon-btn { margin-left: auto; width: 30px; height: 30px; border-radius: 8px; border: 0; background: transparent; display: grid; place-items: center; color: var(--muted); cursor: pointer; }
 .icon-btn:hover { background: var(--blue-soft); color: var(--blue); }
 .icon-btn svg { width: 18px; height: 18px; }
@@ -99,8 +102,8 @@ button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 [data-state="done"][data-hidden="1"] .bdg.ok { transform: scale(0); }
 /* Grey body: nothing to do here yet */
 /* Every problem state: the body turns grey; only the badge is red. */
-:is([data-state="nohost"], [data-state="hostold"], [data-state="nocli"], [data-state="nologin"], [data-state="blocked"], [data-state="empty"], [data-state="err"], [data-state="partial"]) .tilebg { fill: var(--blue-soft); }
-:is([data-state="nohost"], [data-state="hostold"], [data-state="nocli"], [data-state="nologin"], [data-state="blocked"], [data-state="empty"], [data-state="err"], [data-state="partial"]) :is(.a1, .a2) { color: var(--light); }
+:is([data-state="nohost"], [data-state="hostold"], [data-state="nocli"], [data-state="nologin"], [data-state="blocked"], [data-state="empty"], [data-state="err"], [data-state="partial"], [data-state="locked"]) .tilebg { fill: var(--blue-soft); }
+:is([data-state="nohost"], [data-state="hostold"], [data-state="nocli"], [data-state="nologin"], [data-state="blocked"], [data-state="empty"], [data-state="err"], [data-state="partial"], [data-state="locked"]) :is(.a1, .a2) { color: var(--light); }
 :is([data-state="nohost"], [data-state="hostold"], [data-state="nocli"], [data-state="nologin"], [data-state="err"], [data-state="partial"]) .bdg.bad { transform: scale(1); }
 .pop:not([data-state="ready"]):not([data-state="prep"]):not([data-state="run"]) .orb { cursor: default; }
 

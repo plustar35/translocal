@@ -1,3 +1,4 @@
+import "./license.js";
 const HOST = "com.local_translate.bridge";
 const running = new Map();
 const cacheKey = "translationCacheV1";
@@ -60,13 +61,24 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
     cacheQueue.then(() => respond({ ok: true })); return true;
   }
   if (message?.type === "translateStream" && sender.tab?.id && /^https?:/.test(sender.tab.url || "")) {
-    translateStream({...message,...normalizeChoice(message)}, sender.tab.id, sender.documentId).then(respond).catch(error => respond({ ok: false, error: publicError(error) }));
+    allowed().then(ok => ok ? translateStream({...message,...normalizeChoice(message)}, sender.tab.id, sender.documentId) : TRIAL_OVER).then(respond).catch(error => respond({ ok: false, error: publicError(error) }));
     return true;
   }
   if (message?.type !== "translateBatch" || !sender.tab?.id || !/^https?:/.test(sender.tab.url || "")) return;
-  translate({...message,engine:"codex"}, sender.tab.id).then(respond).catch(error => respond({ ok: false, error: publicError(error) }));
+  allowed().then(ok => ok ? translate({...message,engine:"codex"}, sender.tab.id) : TRIAL_OVER).then(respond).catch(error => respond({ ok: false, error: publicError(error) }));
   return true;
 });
+// After the 7-day trial, translating needs an activation code (license.js).
+// A page sends many requests: a yes is kept for a minute; a no is asked again
+// each time, so a code typed into the settings page counts at once.
+const TRIAL_OVER = { ok: false, error: "试用已结束，请在设置里填激活码。", code: "trial_over" };
+let allowedUntil = 0;
+async function allowed() {
+  if (Date.now() < allowedUntil) return true;
+  const ok = (await globalThis.TranslocalLicense.access(chrome.storage.local).catch(() => ({ state: "trial" }))).state !== "over";
+  if (ok) allowedUntil = Date.now() + 60_000;
+  return ok;
+}
 chrome.tabs.onRemoved.addListener(id => { running.get(id)?.cancel(); cancelStreams(id); pageClosed(`${id}:`); });
 // A page that was translated is gone: the local connector hands its engine
 // channels back right away (WorkBuddy gets a clean process for the next page).

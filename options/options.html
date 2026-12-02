@@ -10,7 +10,7 @@
   <div class="set">
     <nav aria-label="设置分类">
       <div class="brand"><img src="../icons/icon48.png" alt="" width="26" height="26"><span>trans<span>local</span></span></div>
-      <a href="#engines">翻译引擎</a><a href="#language">语言</a><a href="#selection">划词翻译</a><a href="#cache">缓存</a><a href="#connector">本地连接</a><a href="#about">关于</a>
+      <a href="#engines">翻译引擎</a><a href="#language">语言</a><a href="#selection">划词翻译</a><a href="#cache">缓存</a><a href="#connector">本地连接</a><a href="#license">激活</a><a href="#about">关于</a>
     </nav>
     <main>
       <!-- What people change most comes first: engine and language; the connector and the plugin version last. -->
@@ -29,6 +29,7 @@
         <div class="line"><div class="lbl"><b>状态</b><span id="connector-detail">正在检查…</span></div><span class="pill na" id="connector-pill"></span><button type="button" class="btn" id="recheck">重新检查</button></div>
         <div class="line" id="connector-action"></div>
       </div></section>
+      <section class="group" id="license"><h2>激活</h2><div class="box" id="license-box"><div class="line"><span class="muted">正在读取…</span></div></div></section>
       <section class="group" id="about"><h2>关于</h2><div class="box">
         <div class="line"><div class="lbl"><b>插件</b><span id="plugin-version"></span></div><button type="button" class="btn" id="reload">重新加载插件</button></div>
       </div></section>
@@ -36,5 +37,7 @@
   </div>
   <script src="../i18n.js"></script>
   <script src="options.js"></script>
+  <script src="../license.js"></script>
+  <script src="activate.js"></script>
 </body>
 </html>
